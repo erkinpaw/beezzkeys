@@ -11,6 +11,7 @@ again:
 
 Each target is built in its own folder, see ports/README.md.
 """
+import json
 import os
 import re
 import shutil
@@ -99,7 +100,7 @@ CLASSIC_INPUT = [
 
 TARGETS = {
     "fabric-1.21.11": {"rules": GUI_GRAPHICS + FABRIC_KEYBINDING, "compat": "glfw", "gametest": True, "java": 21, "loader": "0.17.0", "mc_range": "1.21.11"},
-    "fabric-1.21.1": {"rules": GUI_GRAPHICS + FABRIC_KEYBINDING + OLD_POSE + CLASSIC_INPUT + OLD_HELPERS, "compat": "glfw", "java": 21, "loader": "0.16.0", "mc_range": ">=1.21 <=1.21.1",
+    "fabric-1.21.1": {"rules": GUI_GRAPHICS + FABRIC_KEYBINDING + OLD_POSE + CLASSIC_INPUT + OLD_HELPERS, "compat": "glfw", "java": 21, "loader": "0.16.0", "mc_range": ["1.21.1", "1.21"],
                       "shared": ["classic", "classic-fabric"]},
     # NO_FABRIC goes first: it matches the 26.x names of Fabric API
     "neoforge-1.21.1": {"rules": NO_FABRIC + GUI_GRAPHICS + OLD_POSE + CLASSIC_INPUT + OLD_HELPERS, "compat": "glfw", "java": 21, "loader": "0",
@@ -141,7 +142,7 @@ def gen(name):
             return apply(text, t["rules"])
         # the Java level of the mixins and the oldest loader this game version works with
         # and the game versions it was built and tested for: the next minor versions changed the screen code
-        text = text.replace('"~${minecraft_version}"', f'"{t.get("mc_range", "~${minecraft_version}")}"')
+        text = text.replace('"~${minecraft_version}"', json.dumps(t.get("mc_range", "~${minecraft_version}")))
         return text.replace('"JAVA_25"', f'"JAVA_{t["java"]}"').replace('">=0.19.0"', f'">={t["loader"]}"')
 
     for part in ["client", "main"] + (["gametest"] if t.get("gametest") else []):
